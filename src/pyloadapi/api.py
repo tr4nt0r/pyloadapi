@@ -128,9 +128,10 @@ class PyLoadAPI:
                     _LOGGER.debug(
                         "Exception: Cannot parse response for %s:\n %s",
                         command,
+                        e,
                         exc_info=True,
                     )
-                    msg = "Get {command} failed during parsing of request response."
+                    msg = f"Get {command} failed during parsing of request response."
                     raise ParserError(
                         msg,
                     ) from e
@@ -141,9 +142,10 @@ class PyLoadAPI:
             _LOGGER.debug(
                 "Exception: Cannot execute command %s:\n %s",
                 command,
+                e,
                 exc_info=True,
             )
-            msg = "Executing command {command} failed due to request exception"
+            msg = f"Executing command {command} failed due to request exception"
             raise CannotConnect(
                 msg,
             ) from e
@@ -223,6 +225,7 @@ class PyLoadAPI:
                     _LOGGER.debug(
                         "Exception: Cannot parse response for %s:\n %s",
                         command,
+                        e,
                         exc_info=True,
                     )
                     msg = f"Get {command} failed during parsing of request response."
@@ -236,6 +239,7 @@ class PyLoadAPI:
             _LOGGER.debug(
                 "Exception: Cannot execute command %s:\n %s",
                 command,
+                e,
                 exc_info=True,
             )
             msg = f"Executing command {command} failed due to request exception"

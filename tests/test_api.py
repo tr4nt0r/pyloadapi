@@ -3,6 +3,7 @@
 import asyncio
 from http import HTTPStatus
 from json import JSONDecodeError
+import logging
 from typing import Any
 from unittest.mock import AsyncMock
 
@@ -11,7 +12,7 @@ import pytest
 from yarl import URL
 
 from pyloadapi import CannotConnect, InvalidAuth, ParserError, PyLoadAPI
-from pyloadapi.types import Destination
+from pyloadapi.types import Destination, PyLoadCommand
 
 from .conftest import BYTE_DATA, TEST_STATUS_RESPONSE, TEST_STATUS_RESPONSE_NO_CAPTCHA
 
@@ -275,3 +276,57 @@ async def test_add_package_parse_exception(
             ],
             destination=Destination.COLLECTOR,
         )
+
+
+@pytest.mark.parametrize(
+    ("method", "command"),
+    [("get_status", "status_server"), ("pause", "pause_server")],
+)
+async def test_parse_exception_message(
+    pyload: PyLoadAPI,
+    session: AsyncMock,
+    caplog: pytest.LogCaptureFixture,
+    method: str,
+    command: str,
+) -> None:
+    """Test parser error names the command in the exception and the debug log."""
+    session.request.return_value.__aenter__.return_value.json.side_effect = (
+        JSONDecodeError("Expecting value", "", 0)
+    )
+    caplog.set_level(logging.DEBUG, logger="pyloadapi")
+
+    with pytest.raises(
+        expected_exception=ParserError,
+        match=f"^Get {command} failed during parsing of request response\\.$",
+    ):
+        await getattr(pyload, method)()
+
+    assert (
+        f"Exception: Cannot parse response for {command}:\n Expecting value"
+        in caplog.text
+    )
+
+
+@pytest.mark.parametrize(
+    ("method", "args"),
+    [("get", (PyLoadCommand.STATUS,)), ("post", (PyLoadCommand.PAUSE, {}))],
+)
+async def test_request_exception_message(
+    pyload: PyLoadAPI,
+    session: AsyncMock,
+    caplog: pytest.LogCaptureFixture,
+    method: str,
+    args: tuple[Any, ...],
+) -> None:
+    """Test request error names the command in the exception and the debug log."""
+    session.get.return_value.__aenter__.side_effect = aiohttp.ClientError("refused")
+    session.post.return_value.__aenter__.side_effect = aiohttp.ClientError("refused")
+    caplog.set_level(logging.DEBUG, logger="pyloadapi")
+
+    with pytest.raises(
+        expected_exception=CannotConnect,
+        match=f"^Executing command {args[0]} failed due to request exception$",
+    ):
+        await getattr(pyload, method)(*args)
+
+    assert f"Exception: Cannot execute command {args[0]}:\n refused" in caplog.text
