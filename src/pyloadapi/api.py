@@ -126,11 +126,11 @@ class PyLoadAPI:
                     data = await r.json()
                 except JSONDecodeError as e:
                     _LOGGER.debug(
-                        "Exception: Cannot parse response for %s:\n %s",
+                        "Exception: Cannot parse response for %s:",
                         command,
                         exc_info=True,
                     )
-                    msg = "Get {command} failed during parsing of request response."
+                    msg = f"Get {command} failed during parsing of request response."
                     raise ParserError(
                         msg,
                     ) from e
@@ -139,11 +139,11 @@ class PyLoadAPI:
 
         except (TimeoutError, aiohttp.ClientError) as e:
             _LOGGER.debug(
-                "Exception: Cannot execute command %s:\n %s",
+                "Exception: Cannot execute command %s:",
                 command,
                 exc_info=True,
             )
-            msg = "Executing command {command} failed due to request exception"
+            msg = f"Executing command {command} failed due to request exception"
             raise CannotConnect(
                 msg,
             ) from e
@@ -221,7 +221,7 @@ class PyLoadAPI:
                     data = await r.json()
                 except JSONDecodeError as e:
                     _LOGGER.debug(
-                        "Exception: Cannot parse response for %s:\n %s",
+                        "Exception: Cannot parse response for %s:",
                         command,
                         exc_info=True,
                     )
@@ -234,7 +234,7 @@ class PyLoadAPI:
 
         except (TimeoutError, aiohttp.ClientError) as e:
             _LOGGER.debug(
-                "Exception: Cannot execute command %s:\n %s",
+                "Exception: Cannot execute command %s:",
                 command,
                 exc_info=True,
             )
