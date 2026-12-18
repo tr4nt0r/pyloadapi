@@ -301,10 +301,7 @@ async def test_parse_exception_message(
     ):
         await getattr(pyload, method)()
 
-    assert (
-        f"Exception: Cannot parse response for {command}:\n Expecting value"
-        in caplog.text
-    )
+    assert f"Exception: Cannot parse response for {command}:" in caplog.text
 
 
 @pytest.mark.parametrize(
@@ -329,4 +326,4 @@ async def test_request_exception_message(
     ):
         await getattr(pyload, method)(*args)
 
-    assert f"Exception: Cannot execute command {args[0]}:\n refused" in caplog.text
+    assert f"Exception: Cannot execute command {args[0]}:" in caplog.text
